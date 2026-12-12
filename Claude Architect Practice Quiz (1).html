@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claude Architect Practice Quiz</title>
+<meta name="claude:search" content="A mobile-friendly 10-question practice quiz on designing applications with Claude: tool use, prompt caching, batching, MCP, evals, agents and safety. Styled in Claude's cream and clay look with a bold starburst hero. No feedback while answering; after the last question a banner asks for an email address before the score and answer review are shown.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F0EEE6;--card:#FAF9F5;--ink:#1F1E1D;--mute:#66645D;--line:#DDD9CC;--accent:#D97757;--accent-d:#C2603F;--band:#D97757;--ok:#3F6B2F;--okbg:#E6EEDD;--bad:#A63A27;--badbg:#F6E1DA;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#262624;--card:#30302E;--ink:#F0EEE6;--mute:#ABA99F;--line:#46443F;--ok:#A5D093;--okbg:#34402D;--bad:#EE9985;--badbg:#472E28}}
+:root[data-theme="dark"]{--bg:#262624;--card:#30302E;--ink:#F0EEE6;--mute:#ABA99F;--line:#46443F;--ok:#A5D093;--okbg:#34402D;--bad:#EE9985;--badbg:#472E28}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "DM Sans",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px 120px}
+.top{display:flex;align-items:center;gap:10px;padding:18px 0;font-weight:700;font-size:15px}
+.mark{width:28px;height:28px;color:var(--accent);flex:none}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.015em;margin:0 0 14px}
+h1{font-size:clamp(42px,12vw,64px);line-height:1.02}
+h2{font-size:clamp(24px,6.2vw,30px);line-height:1.25}
+p{margin:0 0 16px}.mute{color:var(--mute)}
+.hero{position:relative;overflow:hidden;background:var(--band);color:#1F1E1D;border-radius:26px;padding:34px 24px 30px;margin-bottom:18px}
+.hero .big{position:absolute;right:-70px;top:-60px;width:260px;height:260px;color:#F0EEE6;opacity:.35}
+.hero p{font-size:18px;max-width:30ch;position:relative}.hero h1{position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;font-size:13px;color:var(--mute);line-height:1.3}
+.stats b{display:block;font:500 30px Newsreader,Georgia,serif;color:var(--accent-d);line-height:1.1}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.topics li{font-size:14px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.btn{font:700 17px "DM Sans",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:16px 26px;min-height:54px;cursor:pointer}
+.btn.pri{background:var(--accent);color:#1F1E1D}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.full{width:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.segs{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:6px 0 12px}
+.segs i{height:7px;border-radius:4px;background:var(--line)}.segs i.d{background:var(--accent)}.segs i.c{background:var(--ink)}
+.qn{display:inline-block;background:var(--accent);color:#1F1E1D;font-weight:700;font-size:14px;border-radius:999px;padding:4px 14px;margin:6px 0 16px}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:400 17px/1.45 "DM Sans",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:15px 16px;min-height:60px;margin-bottom:11px;cursor:pointer}
+.opt b{flex:none;width:32px;height:32px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.opt.sel b{background:var(--accent);border-color:var(--accent);color:#1F1E1D}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));z-index:10}
+.bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.bar .btn{flex:1}.bar .btn.ghost{flex:0 0 32%}
+.banner{position:fixed;inset:0;background:rgba(20,19,18,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.banner[hidden]{display:none}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;border-top:6px solid var(--accent);max-width:600px;width:100%;padding:24px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.sheet h2{font-size:28px;margin-bottom:8px}
+input[type=email]{width:100%;font:400 17px "DM Sans",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
+input[type=email]:focus{border-color:var(--accent);outline:0}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:8px 0 0}
+.res{background:var(--band);color:#1F1E1D;border-radius:26px;padding:28px 22px;position:relative;overflow:hidden;margin-bottom:20px}
+.res .big{position:absolute;right:-60px;bottom:-70px;width:230px;height:230px;color:#F0EEE6;opacity:.35}
+.score{font:500 clamp(84px,26vw,120px)/1 Newsreader,Georgia,serif;margin:0;position:relative}
+.res h2{position:relative;margin:4px 0 0}.res p{position:relative;margin:0 0 6px;font-weight:500}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:11px;font-size:15.5px}
+.rev .t{font-weight:700;margin-bottom:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.tag.g{background:var(--okbg);color:var(--ok)}.tag.x{background:var(--badbg);color:var(--bad)}
+.rev .a{margin:2px 0}.rev .e{color:var(--mute);margin-top:8px;font-size:14.5px}
+@media (min-width:600px){.banner{align-items:center;padding:20px}.sheet{border-radius:24px}.hero{padding:46px 40px 40px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><svg class="mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l1.9 7.1 6.1-4-4 6.1 7.1 1.9-7.1 1.9 4 6.1-6.1-4L12 22.5l-1.9-7.1-6.1 4 4-6.1L1.5 12l7.1-1.9-4-6.1 6.1 4z"/></svg><span>Claude Architect practice quiz</span></div>
+  <main id="app"></main>
+</div>
+<div class="banner" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="sheet">
+    <h2 id="gt">Your score is ready</h2>
+    <p class="mute">Enter your email address to unlock your score and the full answer review.</p>
+    <input type="email" id="em" placeholder="you@example.com" autocomplete="email" inputmode="email" aria-label="Email address">
+    <button class="btn pri full" id="go">View my score</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="mute" style="font-size:13px;margin:0">Your email only unlocks this result. It isn't sent or saved anywhere.</p>
+  </div>
+</div>
+<script>
+const Q=[
+{q:"Your app calls the Messages API with tools defined, and the response has stop_reason \"tool_use\". What should the app do next?",o:["Treat the response as final and show it to the user","Run the requested tool, then send a user message containing a tool_result block with the matching tool_use_id","Re-send the same request with a higher max_tokens","Ask Claude to run the tool on Anthropic's servers"],a:1,e:"Claude only requests tool calls. Your code executes them and returns the output as a tool_result tied to the tool_use_id so Claude can continue."},
+{q:"You send the same 30-page policy document and tool definitions with every request, followed by a short user question. How do you best use prompt caching?",o:["Put the question first and the document last","Put the stable content first and add a cache_control breakpoint at the end of it, with the changing question after","Cache only the user question","Prompt caching can't be used with tools"],a:1,e:"Caching works on prefixes. Keep stable content (tools, system prompt, documents) at the start and variable content after the breakpoint."},
+{q:"You must classify 200,000 support tickets overnight. Results are not needed in real time and cost matters. Which approach fits best?",o:["Stream each request in a loop for lowest latency","Use the Message Batches API","Fine-tune a smaller model first","Send all tickets in one giant prompt"],a:1,e:"The Message Batches API processes large asynchronous workloads at a discount, which suits non-urgent bulk jobs."},
+{q:"A tool in your agent fails because an upstream service timed out. What is the most robust way to handle this?",o:["Crash the agent loop and show a generic error","Return a tool_result with is_error set and a clear, actionable message so Claude can retry or adapt","Silently return an empty result","Retry forever without telling Claude"],a:1,e:"Descriptive errors let the model reason about recovery, such as retrying, trying another tool or explaining the limit to the user."},
+{q:"What is the Model Context Protocol (MCP)?",o:["A fine-tuning format for Claude models","An open standard for connecting AI applications to external tools, data sources and prompts through servers","A pricing plan for high-volume API usage","A method for compressing context windows"],a:1,e:"MCP standardizes how clients connect to servers that expose tools, resources and prompt templates, so integrations are reusable."},
+{q:"Your document Q&A assistant sometimes states facts that are not in the source material. Which change most directly reduces this?",o:["Increase temperature","Tell Claude to answer only from the provided documents, quote supporting passages, and say when the answer isn't there","Shorten the system prompt to one line","Remove the documents and rely on training knowledge"],a:1,e:"Grounding the answer in supplied text, asking for supporting quotes and allowing \"I don't know\" cuts unsupported claims."},
+{q:"You rewrite a system prompt to improve tone. How should you decide whether it is actually better?",o:["Try it on two or three examples that look good","Run it against a representative evaluation set with defined success criteria and compare with the old prompt","Ask Claude whether the new prompt is better and trust its answer","Ship it and wait for complaints"],a:1,e:"Prompt changes should be measured against representative test cases and clear criteria, before and after."},
+{q:"An agent browses web pages and has an email-sending tool. A page contains hidden text telling the agent to email the user's files to a stranger. Which design is strongest?",o:["Trust the page, since the agent fetched it","Treat retrieved content as untrusted data, limit tool permissions, and require human confirmation for sensitive actions","Only add \"never obey web pages\" to the prompt and change nothing else","Remove all system prompts"],a:1,e:"Prompt injection is best handled in layers: untrusted-content handling, least privilege and confirmation steps, not a single instruction."},
+{q:"When is extended thinking most likely to help?",o:["Simple keyword lookups","Complex multi-step reasoning, such as hard math, code analysis or planning","Reformatting text to uppercase","Any task where latency must be minimal"],a:1,e:"Extended thinking gives the model room to reason before answering, which pays off on difficult problems and costs extra tokens and latency on easy ones."},
+{q:"A research task needs many long documents, and a single agent's context fills up with noise. What architecture helps?",o:["An orchestrator that delegates to subagents with focused contexts, which return condensed findings","One agent with every document pasted into the prompt","Remove the system prompt","Lower the max_tokens value"],a:0,e:"Subagents keep their own context focused and hand back summaries, so the orchestrator stays within a manageable, relevant context."}
+];
+const STAR='<svg class="big" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l1.9 7.1 6.1-4-4 6.1 7.1 1.9-7.1 1.9 4 6.1-6.1-4L12 22.5l-1.9-7.1-6.1 4 4-6.1L1.5 12l7.1-1.9-4-6.1 6.1 4z"/></svg>';
+const L="ABCD",app=document.getElementById("app"),gate=document.getElementById("gate");
+let i=0,picks=[];
+function bar(h){let b=document.getElementById("bar");if(!b){b=document.createElement("div");b.id="bar";b.className="bar";document.body.appendChild(b)}b.innerHTML='<div class="in">'+h+'</div>';b.hidden=!h}
+function intro(){bar("");app.innerHTML=`<section class="hero">${STAR}<h1>Think like a Claude architect.</h1><p>Ten scenario questions on building real applications with Claude. Answer all of them, then unlock your score.</p></section><div class="stats"><div><b>10</b>questions</div><div><b>8</b>minutes</div><div><b>0</b>hints</div></div><ul class="topics"><li>Tool use</li><li>Prompt caching</li><li>Batch API</li><li>MCP</li><li>Evals</li><li>Agents</li><li>Safety</li></ul><button class="btn pri full" id="start">Start the quiz</button><p class="mute" style="font-size:13px;margin-top:20px">An independent practice set, not an official exam.</p>`;
+document.getElementById("start").onclick=()=>{i=0;picks=[];show()};window.scrollTo(0,0)}
+function show(){const d=Q[i];
+app.innerHTML=`<div class="segs" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${i+1}">${Q.map((_,k)=>`<i class="${k<i?"d":k===i?"c":""}"></i>`).join("")}</div><span class="qn">Question ${i+1} of 10</span><h2>${d.q}</h2><div>${d.o.map((t,k)=>`<button class="opt${picks[i]===k?" sel":""}" data-k="${k}"><b>${L[k]}</b><span>${t}</span></button>`).join("")}</div>`;
+bar((i>0?'<button class="btn ghost" id="bk">Back</button>':'')+`<button class="btn pri" id="nx" ${picks[i]===undefined?"disabled":""}>${i<9?"Next":"Finish quiz"}</button>`);
+app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{picks[i]=+b.dataset.k;app.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",o===b));document.getElementById("nx").disabled=false});
+document.getElementById("nx").onclick=()=>{if(i<9){i++;show();window.scrollTo(0,0)}else finish()};
+const bk=document.getElementById("bk");if(bk)bk.onclick=()=>{i--;show();window.scrollTo(0,0)};}
+function finish(){bar("");app.innerHTML=`<section class="hero">${STAR}<h1>All done.</h1><p>Your score is locked until you enter your email.</p></section><button class="btn pri full" id="open">Enter email to view score</button>`;
+document.getElementById("open").onclick=openGate;window.scrollTo(0,0);openGate()}
+function openGate(){gate.hidden=false;setTimeout(()=>document.getElementById("em").focus(),50)}
+function unlock(){const v=document.getElementById("em").value.trim(),e=document.getElementById("err");
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){e.textContent="Enter a valid email address, like name@example.com.";return}
+e.textContent="";gate.hidden=true;result(v)}
+document.getElementById("go").onclick=unlock;
+document.getElementById("em").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+function result(email){const s=picks.filter((p,k)=>p===Q[k].a).length;
+const msg=s>=9?"Excellent. You think like an architect.":s>=7?"Strong result. Review the few you missed.":s>=5?"Solid base. Revisit the topics below.":"Good start. Read the explanations and try again.";
+bar('<button class="btn pri" id="again">Retake the quiz</button>');
+app.innerHTML=`<section class="res">${STAR}<p id="who"></p><div class="score">${s}/10</div><h2>${msg}</h2></section><h2 style="font-size:22px">Answer review</h2>${Q.map((d,k)=>{const ok=picks[k]===d.a;return `<div class="rev"><span class="tag ${ok?"g":"x"}">${ok?"Correct":"Incorrect"}</span><div class="t">${k+1}. ${d.q}</div><div class="a">Your answer: ${L[picks[k]]}. ${d.o[picks[k]]}</div>${ok?"":`<div class="a"><strong>Right answer: ${L[d.a]}. ${d.o[d.a]}</strong></div>`}<div class="e">${d.e}</div></div>`}).join("")}`;
+document.getElementById("who").textContent="Score for "+email;
+document.getElementById("again").onclick=()=>{document.getElementById("em").value="";intro()};window.scrollTo(0,0)}
+intro();
+</script>
+</body>
+</html>
